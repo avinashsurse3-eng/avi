@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Love Calculator 💖</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', cursive;
+      background: url('https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=1470&q=80') no-repeat center center/cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .container {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 30px 40px;
+      border-radius: 25px;
+      box-shadow: 0 0 25px rgba(255, 105, 180, 0.5);
+      max-width: 400px;
+      position: relative;
+    }
+
+    h1 {
+      color: #ff1493;
+      margin-bottom: 25px;
+    }
+
+    input {
+      padding: 12px;
+      margin: 10px 0;
+      width: 90%;
+      border: 2px solid #ff69b4;
+      border-radius: 10px;
+      outline: none;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 12px 24px;
+      background-color: #ff69b4;
+      border: none;
+      color: white;
+      border-radius: 20px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #ff1493;
+    }
+
+    .result {
+      margin-top: 30px;
+      font-size: 20px;
+      color: #ff1493;
+      font-weight: bold;
+      animation: fadeIn 1s ease-in-out;
+      min-height: 60px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .hearts {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+
+    .heart {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: pink;
+      transform: rotate(45deg);
+      animation: float 6s infinite ease-in;
+    }
+
+    .heart::before,
+    .heart::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: pink;
+      border-radius: 50%;
+    }
+
+    .heart::before {
+      top: -10px;
+      left: 0;
+    }
+
+    .heart::after {
+      left: -10px;
+      top: 0;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0) rotate(45deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100vh) rotate(45deg);
+        opacity: 0;
+      }
+    }
+
+    .love-bar {
+      width: 100%;
+      height: 20px;
+      background: #ffe6f0;
+      border-radius: 10px;
+      margin-top: 20px;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      background-color: #ff1493;
+      width: 0%;
+      border-radius: 10px;
+      transition: width 1.5s ease-in-out;
+    }
+
+    .share {
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    .share button {
+      background-color: #ff69b4;
+      border: none;
+      padding: 10px;
+      margin: 5px;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <audio id="bg-music" autoplay loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_a7d11d478b.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="hearts"></div>
+  <div class="container">
+    <h1>💘 Love Calculator 💘</h1>
+    <input type="text" id="boyName" placeholder="Boy's Name" required />
+    <input type="text" id="girlName" placeholder="Girl's Name" required />
+    <button onclick="calculateLove()">Calculate Love 💞</button>
+    <div class="love-bar"><div class="fill" id="loveFill"></div></div>
+    <div class="result" id="result"></div>
+    <div class="share">
+      <button onclick="shareResult()">💌 Share Result</button>
+    </div>
+  </div>
+
+  <script>
+    const avinashMessages = [
+      "You both are destined to be together 💕. Avinash, your love is true and deep.",
+      "A magical connection surrounds you two 💫. Avinash, she's in your heart for a reason.",
+      "The universe smiles at your bond ❤️. Avinash, you are made for each other.",
+      "Every heartbeat sings her name 💓. Avinash, your love is unshakable."
+    ];
+
+    const loveMessages = [
+      "Don't lose hope 💔. True love takes time.",
+      "You care, but move slowly 💭. Love grows like flowers 🌸.",
+      "You have a chance 😌. Small steps can lead to big love.",
+      "You're building a bridge 💑. Keep sharing and caring.",
+      "You're starting to spark 💖. Let it bloom.",
+      "There's affection in the air 😍. Make the move.",
+      "Feelings are mutual 🌹. Grow this bond.",
+      "You both are syncing 🌟. Let the rhythm guide you.",
+      "You feel each other deeply ❤️. Love is strong.",
+      "You're soulmates 💍. Hold on forever."
+    ];
+
+    function calculateLove() {
+      const boy = document.getElementById("boyName").value.trim().toLowerCase();
+      const girl = document.getElementById("girlName").value.trim().toLowerCase();
+      const result = document.getElementById("result");
+      const fill = document.getElementById("loveFill");
+
+      if (!boy || !girl) {
+        result.innerHTML = "Please enter both names 💔";
+        fill.style.width = "0%";
+        return;
+      }
+
+      let score;
+      let message;
+
+      if (boy.includes("avinash") || girl.includes("avinash")) {
+        score = Math.floor(Math.random() * 4) + 96;
+        message = avinashMessages[Math.floor(Math.random() * avinashMessages.length)];
+      } else {
+        score = Math.floor(Math.random() * 91) + 10;
+        const index = Math.min(Math.floor(score / 10) - 1, loveMessages.length - 1);
+        message = loveMessages[index];
+      }
+
+      fill.style.width = score + "%";
+      typeMessage(`❤️ Your love score is ${score}%.\n${message}`, result);
+      triggerConfetti();
+    }
+
+    function typeMessage(text, element) {
+      let i = 0;
+      element.innerHTML = '';
+      const interval = setInterval(() => {
+        element.innerHTML += text[i];
+        i++;
+        if (i >= text.length) clearInterval(interval);
+      }, 40);
+    }
+
+    const heartsContainer = document.querySelector(".hearts");
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.animationDuration = 3 + Math.random() * 3 + "s";
+      heartsContainer.appendChild(heart);
+      setTimeout(() => heart.remove(), 6000);
+    }
+    setInterval(createHeart, 300);
+
+    function shareResult() {
+      const resultText = document.getElementById("result").innerText;
+      navigator.clipboard.writeText(resultText).then(() => {
+        alert("Result copied! Share it with your love 💖");
+      });
+    }
+
+    function triggerConfetti() {
+      const duration = 1 * 1000;
+      const end = Date.now() + duration;
+      (function frame() {
+        confetti({
+          particleCount: 3,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0 }
+        });
+        confetti({
+          particleCount: 3,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1 }
+        });
+        if (Date.now() < end) {
+          requestAnimationFrame(frame);
+        }
+      })();
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</body>
+</html>
